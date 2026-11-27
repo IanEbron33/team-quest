@@ -1,0 +1,11 @@
+@import "tailwindcss";
+
+@layer base {
+  body {
+    font-family: 'Nunito', ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    background-color: #f4f9ff;
+    color: #1d2733;
+    -webkit-font-smoothing: antialiased;
+    margin: 0;
+  }
+}

@@ -1,9 +1,10 @@
-import { CircleAlert, Crown } from 'lucide-react';
+import { CircleAlert, Crown, ImageDown } from 'lucide-react';
 import { sortLeaderboard } from '../lib/questMath';
 import type { TeamMember } from '../types';
 import { type BarVariant, DuoProgressBar } from './DuoProgressBar';
 
 const STEP_BUTTONS = [-10, -5, -1, 1, 5, 10] as const;
+const FIFTH_PLACE_ALERT_GAP = 5;
 
 type BadgeIconType = 'crown' | 'alert' | 'none';
 
@@ -65,7 +66,14 @@ const RANK_THEMES: Record<number, RankTheme> = {
   },
 };
 
-function getRankTheme(rank: number): RankTheme {
+function getRankTheme(rank: number, orderedMembers: TeamMember[]): RankTheme {
+  if (rank === 5) {
+    const fourth = orderedMembers[3];
+    const fifth = orderedMembers[4];
+    const gap = fourth && fifth ? fourth.current_count - fifth.current_count : 0;
+    // Only flag #5 in red when trailing #4 by 5+ so ties and small 1–4 gaps stay blue.
+    return gap >= FIFTH_PLACE_ALERT_GAP ? RANK_THEMES[5] : RANK_THEMES[4];
+  }
   return RANK_THEMES[rank] ?? RANK_THEMES[4];
 }
 
@@ -85,6 +93,8 @@ interface LeaderboardSectionProps {
   isAdmin?: boolean;
   isConfigured: boolean;
   hideStatusBadge?: boolean;
+  savingImage?: boolean;
+  onSaveImage?: () => void;
   onChangeDraftCount?: (memberId: number, nextCount: number) => void;
 }
 
@@ -94,6 +104,8 @@ export function LeaderboardSection({
   isAdmin = false,
   isConfigured,
   hideStatusBadge = false,
+  savingImage = false,
+  onSaveImage,
   onChangeDraftCount,
 }: LeaderboardSectionProps) {
   const memberPercent = (m: TeamMember) =>
@@ -114,7 +126,7 @@ export function LeaderboardSection({
         <div className="space-y-3">
           {members.map((member, index) => {
             const rank = index + 1;
-            const theme = getRankTheme(rank);
+            const theme = getRankTheme(rank, members);
             const pct = memberPercent(member);
             const savedCount = savedCounts?.[member.id] ?? member.current_count;
             const delta = member.current_count - savedCount;
@@ -224,7 +236,7 @@ export function LeaderboardSection({
   const sorted = sortLeaderboard(members);
   const leader = sorted[0];
   const runnersUp = sorted.slice(1);
-  const leaderTheme = getRankTheme(1);
+  const leaderTheme = getRankTheme(1, sorted);
 
   return (
     <section className="space-y-3">
@@ -233,9 +245,26 @@ export function LeaderboardSection({
           LEADERBOARD
         </h2>
         {!hideStatusBadge && (
-          <span className="px-3 py-1 rounded-full bg-[#EBF6FF] text-[#1899D6] text-xs font-extrabold">
-            {isConfigured ? 'Live Sync' : 'Preview Mode'}
-          </span>
+          <div className="flex items-center gap-2">
+            <span className="px-3 py-1 rounded-full bg-[#EBF6FF] text-[#1899D6] text-xs font-extrabold">
+              {isConfigured ? 'Live Sync' : 'Preview Mode'}
+            </span>
+            {onSaveImage && (
+              <button
+                type="button"
+                onClick={onSaveImage}
+                disabled={savingImage}
+                aria-label={savingImage ? 'Saving image' : 'Save leaderboard image'}
+                title="Save image"
+                className="w-8 h-8 rounded-xl bg-[#1CB0F6] border-b-[3px] border-[#1899D6] flex items-center justify-center text-white hover:brightness-105 active:translate-y-[1px] active:border-b-[1px] disabled:opacity-60 transition cursor-pointer shrink-0"
+              >
+                <ImageDown
+                  className={`w-4 h-4 ${savingImage ? 'animate-pulse' : ''}`}
+                  strokeWidth={2.5}
+                />
+              </button>
+            )}
+          </div>
         )}
       </div>
 
@@ -276,7 +305,7 @@ export function LeaderboardSection({
       <div className="grid grid-cols-2 gap-3">
         {runnersUp.map((member, index) => {
           const rank = index + 2;
-          const theme = getRankTheme(rank);
+          const theme = getRankTheme(rank, sorted);
           const pct = memberPercent(member);
 
           return (

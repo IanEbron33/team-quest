@@ -147,7 +147,7 @@ export function AdminBoardPage() {
 
   return (
     <BoardShell isConfigured={isConfigured} error={error}>
-      <BoardHeader title={settings.title} subtitle={settings.subtitle} isAdmin />
+      <BoardHeader title={settings.title} isAdmin />
 
       <DeadlineCard
         deadlineIso={settings.deadline}

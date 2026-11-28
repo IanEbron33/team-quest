@@ -9,21 +9,24 @@ export function BoardSkeleton({ isAdmin = false }: BoardSkeletonProps) {
       <div className="flex items-center justify-between gap-3">
         <div className="flex items-center gap-3.5">
           <div className="w-12 h-12 rounded-2xl bg-[#D7EBFF]" />
-          <div className="space-y-2">
-            <div className="h-3 w-24 rounded-full bg-[#D7EBFF]" />
-            <div className="h-6 w-40 rounded-full bg-[#CFE5FA]" />
+          {isAdmin ? (
+            <div className="space-y-2">
+              <div className="h-3 w-24 rounded-full bg-[#D7EBFF]" />
+              <div className="h-6 w-40 rounded-full bg-[#CFE5FA]" />
+            </div>
+          ) : (
+            <div className="h-6 w-36 rounded-full bg-[#CFE5FA]" />
+          )}
+        </div>
+        {isAdmin ? (
+          <div className="h-9 w-20 rounded-xl bg-[#E2EFFA]" />
+        ) : (
+          <div className="h-11 w-[88px] rounded-2xl bg-[#E2EFFA] p-1 grid grid-cols-2 gap-1">
+            <div className="rounded-xl bg-white/80" />
+            <div className="rounded-xl bg-white/30" />
           </div>
-        </div>
-        {isAdmin && <div className="h-9 w-20 rounded-xl bg-[#E2EFFA]" />}
+        )}
       </div>
-
-      {/* Action buttons skeleton */}
-      {!isAdmin && (
-        <div className="flex items-center gap-2.5">
-          <div className="h-12 flex-1 rounded-2xl bg-[#BEE3FF]" />
-          <div className="w-12 h-12 rounded-2xl bg-[#E2EFFA]" />
-        </div>
-      )}
 
       {/* Team goal skeleton */}
       <div className="bg-white rounded-[22px] border-2 border-[#E2EFFA] p-5 space-y-3">
@@ -36,14 +39,6 @@ export function BoardSkeleton({ isAdmin = false }: BoardSkeletonProps) {
         </div>
         <div className="h-4 w-full rounded-full bg-[#E6EEF7]" />
       </div>
-
-      {/* Tab switcher skeleton */}
-      {!isAdmin && (
-        <div className="h-12 rounded-2xl bg-[#E2EFFA] p-1 grid grid-cols-2 gap-1.5">
-          <div className="rounded-xl bg-white/80" />
-          <div className="rounded-xl bg-white/30" />
-        </div>
-      )}
 
       {/* Deadline / card skeleton */}
       <div className="bg-white rounded-[22px] border-2 border-[#E2EFFA] p-5 space-y-4">

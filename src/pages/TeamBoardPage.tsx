@@ -1,5 +1,5 @@
 import { toPng } from 'html-to-image';
-import { Clock, Download, RefreshCw, Trophy } from 'lucide-react';
+import { Clock, Trophy } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { BoardHeader } from '../components/BoardHeader';
 import { BoardShell } from '../components/BoardShell';
@@ -13,8 +13,13 @@ import { computePaceForecast } from '../lib/questMath';
 
 type TeamTab = 'deadline' | 'leaderboard';
 
+const TEAM_TABS = [
+  { id: 'deadline' as const, label: 'Deadline & Pace', Icon: Clock },
+  { id: 'leaderboard' as const, label: 'Leaderboard', Icon: Trophy },
+];
+
 export function TeamBoardPage() {
-  const { settings, members, loading, refreshing, error, isConfigured, refresh } =
+  const { settings, members, loading, error, isConfigured, refresh } =
     useQuestData();
   const [now, setNow] = useState(() => new Date());
   const [activeTab, setActiveTab] = useState<TeamTab>('deadline');
@@ -83,35 +88,40 @@ export function TeamBoardPage() {
     }
   };
 
+  const tabSwitcher = (
+    <div
+      role="tablist"
+      aria-label="Team board sections"
+      className="inline-flex items-center gap-1 bg-[#E6F2FE] border-2 border-[#D5EBFF] rounded-2xl p-1 shrink-0"
+    >
+      {TEAM_TABS.map(({ id, label, Icon }) => {
+        const isActive = activeTab === id;
+        return (
+          <button
+            key={id}
+            type="button"
+            role="tab"
+            aria-selected={isActive}
+            aria-label={label}
+            title={label}
+            onClick={() => setActiveTab(id)}
+            className={`w-9 h-9 rounded-xl flex items-center justify-center transition cursor-pointer ${
+              isActive
+                ? 'bg-[#1CB0F6] border-b-[3px] border-[#1899D6] text-white shadow-sm'
+                : 'text-[#5A7088] hover:text-[#1899D6]'
+            }`}
+          >
+            <Icon className="w-4 h-4" strokeWidth={2.75} />
+          </button>
+        );
+      })}
+    </div>
+  );
+
   return (
     <>
       <BoardShell isConfigured={isConfigured} error={error}>
-        <BoardHeader title={settings.title} subtitle={settings.subtitle} />
-
-        <div className="flex items-center gap-2.5">
-          <button
-            type="button"
-            onClick={() => void handleSaveImage()}
-            disabled={savingImage}
-            className="flex-1 inline-flex items-center justify-center gap-2 py-3.5 px-5 rounded-2xl bg-[#1CB0F6] border-b-4 border-[#1899D6] text-white text-sm font-black uppercase tracking-wider hover:brightness-105 active:translate-y-[1px] active:border-b-2 disabled:opacity-60 transition cursor-pointer"
-          >
-            <Download className="w-4 h-4" strokeWidth={2.75} />
-            {savingImage ? 'SAVING IMAGE...' : 'SAVE IMAGE'}
-          </button>
-
-          <button
-            type="button"
-            onClick={() => void refresh()}
-            disabled={refreshing}
-            aria-label="Refresh progress"
-            className="w-12 h-12 rounded-2xl bg-white border-2 border-[#DCEAF7] border-b-4 flex items-center justify-center text-[#5A7088] hover:bg-[#F0F7FF] active:translate-y-[1px] active:border-b-2 transition shrink-0 cursor-pointer"
-          >
-            <RefreshCw
-              className={`w-5 h-5 ${refreshing ? 'animate-spin text-[#1CB0F6]' : ''}`}
-              strokeWidth={2.5}
-            />
-          </button>
-        </div>
+        <BoardHeader title={settings.title} rightAction={tabSwitcher} />
 
         {/* Pinned above both tabs */}
         <TeamGoalCard
@@ -120,50 +130,18 @@ export function TeamBoardPage() {
           percent={forecast.percent}
         />
 
-        {/* 2-Tab Switcher: Deadline | Leaderboard */}
-        <div
-          role="tablist"
-          aria-label="Team board sections"
-          className="grid grid-cols-2 gap-2 bg-[#E6F2FE] border-2 border-[#D5EBFF] rounded-2xl p-1.5"
-        >
-          <button
-            type="button"
-            role="tab"
-            aria-selected={activeTab === 'deadline'}
-            onClick={() => setActiveTab('deadline')}
-            className={`inline-flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl text-xs font-black uppercase tracking-wider transition cursor-pointer ${
-              activeTab === 'deadline'
-                ? 'bg-[#1CB0F6] border-b-[3px] border-[#1899D6] text-white shadow-sm'
-                : 'text-[#5A7088] hover:text-[#1899D6]'
-            }`}
-          >
-            <Clock className="w-4 h-4" strokeWidth={2.75} />
-            Deadline
-          </button>
-
-          <button
-            type="button"
-            role="tab"
-            aria-selected={activeTab === 'leaderboard'}
-            onClick={() => setActiveTab('leaderboard')}
-            className={`inline-flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl text-xs font-black uppercase tracking-wider transition cursor-pointer ${
-              activeTab === 'leaderboard'
-                ? 'bg-[#1CB0F6] border-b-[3px] border-[#1899D6] text-white shadow-sm'
-                : 'text-[#5A7088] hover:text-[#1899D6]'
-            }`}
-          >
-            <Trophy className="w-4 h-4" strokeWidth={2.75} />
-            Leaderboard
-          </button>
-        </div>
-
         {activeTab === 'deadline' ? (
           <div className="space-y-4">
             <DeadlineCard deadlineIso={settings.deadline} now={now} />
             <PaceForecastCard forecast={forecast} startDate={settings.start_date} />
           </div>
         ) : (
-          <LeaderboardSection members={members} isConfigured={isConfigured} />
+          <LeaderboardSection
+            members={members}
+            isConfigured={isConfigured}
+            savingImage={savingImage}
+            onSaveImage={() => void handleSaveImage()}
+          />
         )}
       </BoardShell>
 
